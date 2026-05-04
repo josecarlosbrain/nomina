@@ -1,0 +1,19 @@
+FROM python:3.14-slim
+
+WORKDIR /app
+
+COPY pyproject.toml .
+COPY src/ src/
+
+RUN pip install --no-cache-dir . python-multipart python-dateutil
+
+COPY alembic/ alembic/
+COPY alembic.ini .
+COPY scripts/ scripts/
+
+ENV PYTHONPATH=src
+ENV PYTHONUNBUFFERED=1
+
+EXPOSE 8000
+
+CMD ["uvicorn", "nomina.bootstrap:app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--log-level", "info"]

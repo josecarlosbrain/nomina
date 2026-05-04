@@ -1,0 +1,56 @@
+from logging.config import fileConfig
+
+from alembic import context
+from sqlalchemy import engine_from_config, pool
+
+from nomina.shared.database import Base
+import nomina.core.auth.infrastructure.orm_models  # noqa
+import nomina.core.audit.infrastructure.orm_models  # noqa
+import nomina.modules.m01_maestros.infrastructure.entidad_repository  # noqa
+import nomina.modules.m01_maestros.infrastructure.orm_models  # noqa
+import nomina.modules.m02_motor.infrastructure.orm_models  # noqa
+import nomina.modules.m03_encargos.infrastructure.orm_models  # noqa
+import nomina.modules.m04_historia.infrastructure.orm_models  # noqa
+import nomina.modules.m05_tipos_nomina.infrastructure.orm_models  # noqa
+import nomina.modules.m07_sustitucion.infrastructure.orm_models  # noqa
+import nomina.modules.m08_vacaciones.infrastructure.orm_models  # noqa
+import nomina.modules.m09_incapacidades.infrastructure.orm_models  # noqa
+import nomina.modules.m10_libranzas.infrastructure.orm  # noqa
+import nomina.modules.m11_embargos.infrastructure.orm  # noqa
+import nomina.modules.m12_liquidacion_definitiva.infrastructure.orm_models  # noqa
+import nomina.modules.m13_pila.infrastructure.orm_models  # noqa
+import nomina.modules.m17_periodo.infrastructure.orm_models  # noqa
+import nomina.modules.m22_portal.infrastructure.orm_models  # noqa
+
+config = context.config
+if config.config_file_name is not None:
+    fileConfig(config.config_file_name)
+
+target_metadata = Base.metadata
+
+
+def run_migrations_offline() -> None:
+    context.configure(
+        url=config.get_main_option("sqlalchemy.url"),
+        target_metadata=target_metadata,
+        literal_binds=True,
+        dialect_opts={"paramstyle": "named"},
+    )
+    with context.begin_transaction():
+        context.run_migrations()
+
+
+def run_migrations_online() -> None:
+    cfg = config.get_section(config.config_ini_section)
+    cfg["sqlalchemy.url"] = cfg["sqlalchemy.url"].replace("+asyncpg", "")
+    connectable = engine_from_config(cfg, prefix="sqlalchemy.", poolclass=pool.NullPool)
+    with connectable.connect() as connection:
+        context.configure(connection=connection, target_metadata=target_metadata)
+        with context.begin_transaction():
+            context.run_migrations()
+
+
+if context.is_offline_mode():
+    run_migrations_offline()
+else:
+    run_migrations_online()
