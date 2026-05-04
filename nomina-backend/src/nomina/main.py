@@ -120,6 +120,14 @@ from .modules.talento_humano.dotacion.api.router import (
     create_router as create_dot_router,
     get_session_dependency as dot_session_dep,
 )
+from .modules.evaluacion.competencias.api.router import (
+    create_router as create_comp_router,
+    get_session_dependency as comp_session_dep,
+)
+from .modules.evaluacion.desempeno.api.router import (
+    create_router as create_eval_router,
+    get_session_dependency as eval_session_dep,
+)
 
 
 _API_PREFIX = "/api/v1"
@@ -151,6 +159,8 @@ _ROUTER_FACTORIES = (
     (create_sit_router, sit_session_dep),
     (create_sel_router, sel_session_dep),
     (create_dot_router, dot_session_dep),
+    (create_comp_router, comp_session_dep),
+    (create_eval_router, eval_session_dep),
 )
 
 

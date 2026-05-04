@@ -223,7 +223,8 @@
   - [x] Functional Design + NFR + Infra + Code — state machine (5 states), 8 tipos, Decreto 1083/2015, impacto nómina, alertas. Migration 0024. 18 tests.
 - [x] **Unit-G1S3** — Seleccion + Dotacion (13 stories) — COMPLETE
   - [x] All stages — Convocatoria state machine (6 states), ranking ponderado, cumplimiento legal 3/año. Migration 0025 (10 tables). 14 tests.
-- [ ] **Unit-G1S4** — Evaluacion de Desempeno + Competencias (8 stories)
+- [x] **Unit-G1S4** — Evaluacion de Desempeno + Competencias (8 stories) — COMPLETE
+  - [x] All stages — PeriodoEvaluacion state machine (5 states), escalas configurables, compromisos ponderados, calificación auto con asignación de nivel. Catálogo competencias compartido. Migration 0026 (7 tables). 14 tests.
 - [ ] **Unit-G1S5** — Manuales de Funciones (8 stories)
 - [ ] **Unit-G2S1** — Calendario + Sedes + Datos Institucionales (9 stories)
 - [ ] **Unit-G2S2** — Organigrama (5 stories)
