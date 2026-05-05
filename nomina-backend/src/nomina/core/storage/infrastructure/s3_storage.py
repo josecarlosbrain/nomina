@@ -34,7 +34,17 @@ class S3StorageService:
     ):
         self._bucket = bucket or S3Config.bucket
         self._region = region or S3Config.region
-        self._s3 = s3_client or boto3.client("s3", region_name=self._region)
+        if s3_client:
+            self._s3 = s3_client
+        else:
+            import os
+            endpoint_url = os.getenv("S3_ENDPOINT_URL")
+            kwargs = {"region_name": self._region}
+            if endpoint_url:
+                kwargs["endpoint_url"] = endpoint_url
+                kwargs["aws_access_key_id"] = os.getenv("AWS_ACCESS_KEY_ID", "minioadmin")
+                kwargs["aws_secret_access_key"] = os.getenv("AWS_SECRET_ACCESS_KEY", "minioadmin")
+            self._s3 = boto3.client("s3", **kwargs)
 
     # ------------------------------------------------------------------
     # Public API
