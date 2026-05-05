@@ -4,7 +4,7 @@
 - **Project Name**: Sistema de Liquidación de Nómina Colombia — I&T Barranquilla
 - **Project Type**: Greenfield
 - **Start Date**: 2026-04-06T15:15:00Z
-- **Current Stage**: CONSTRUCTION — Unit-G1S3 (Cycle 2: Gestión Humana)
+- **Current Stage**: CONSTRUCTION — All 10 Units COMPLETE, Build and Test pending (Cycle 2)
 - **Cycle 2 Start Date**: 2026-05-04T00:00:00Z
 - **Cycle 1 Status**: ALL PHASES COMPLETED (2026-04-23)
 - **PRD Reference**: PRD_Nomina_Colombia_v8.0.md (29 módulos, ~195 RFs)
@@ -230,6 +230,6 @@
 - [x] **Unit-G2S1** — Calendario + Sedes + Entidad (9 stories) — COMPLETE. Migration 0028 (4 tables). 8 tests.
 - [x] **Unit-G2S2** — Organigrama (5 stories) — COMPLETE. Migration 0029 (1 table). 4 tests.
 - [x] **Unit-G2S3** — Planta de Cargos (4 stories) — COMPLETE. Migration 0030 (3 tables).
-- [ ] **Unit-G3S1** — Integraciones (4 stories)
-- [ ] **Unit-G3S2** — Reportes y BI (5 stories)
+- [x] **Unit-G3S1** — Integraciones (4 stories) — COMPLETE. SIGEP/DAFP exporters, workflow configurable (validación), notificaciones in-app. Migration 0031 (3 tables). 7 tests.
+- [x] **Unit-G3S2** — Reportes y BI (5 stories) — COMPLETE. Reportes PDF/CSV, dashboard TH, medios magnéticos 2276 stub. No new tables.
 - [ ] **Build and Test** — Final

@@ -152,6 +152,18 @@ from .modules.estructura.planta_cargos.api.router import (
     create_router as create_pc_router,
     get_session_dependency as pc_session_dep,
 )
+from .modules.integraciones.workflow.api.router import (
+    create_router as create_wf_router,
+    get_session_dependency as wf_session_dep,
+)
+from .modules.integraciones.notificaciones.api.router import (
+    create_router as create_notif_router,
+    get_session_dependency as notif_session_dep,
+)
+from .modules.integraciones.reportes.api.router import (
+    create_router as create_rep_router,
+    get_session_dependency as rep_session_dep,
+)
 
 
 _API_PREFIX = "/api/v1"
@@ -191,6 +203,9 @@ _ROUTER_FACTORIES = (
     (create_ent_router, ent_session_dep),
     (create_org_router, org_session_dep),
     (create_pc_router, pc_session_dep),
+    (create_wf_router, wf_session_dep),
+    (create_notif_router, notif_session_dep),
+    (create_rep_router, rep_session_dep),
 )
 
 
