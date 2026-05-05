@@ -1,19 +1,12 @@
 import { test, expect } from "@playwright/test";
-import { getToken as login, get, post, patch } from "./helpers";
+import { getToken as login, get, post, patch, VINCULACION_ID } from "./helpers";
 
-let token: string;
-let vinculacionId: string;
+let token: string | null;
+const vinculacionId = VINCULACION_ID;
 let situacionId: string;
 
 test.beforeAll(async ({ request }) => {
   token = await login(request);
-  const personas = await get(request, token, "/api/v1/maestros/personas");
-  const body = await personas.json();
-  if (body.length > 0) {
-    const vincs = await get(request, token, `/api/v1/maestros/vinculaciones?persona_id=${body[0].id}`);
-    const vBody = await vincs.json();
-    if (vBody.length > 0) vinculacionId = vBody[0].id;
-  }
 });
 
 // ── CRUD ──────────────────────────────────────────────────────

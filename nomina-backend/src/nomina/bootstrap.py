@@ -302,6 +302,92 @@ def app() -> FastAPI:
                 "valores_antes": r.valores_antes, "valores_despues": r.valores_despues,
             } for r in rows]
 
+    # Override session deps for Cycle 2 routers (registered via main.py _ROUTER_FACTORIES)
+    _c2_session_deps = []
+    try:
+        from .modules.talento_humano.hoja_vida.api.router import _get_session as _hv_gs
+        _c2_session_deps.append(_hv_gs)
+    except ImportError:
+        pass
+    try:
+        from .modules.talento_humano.expediente.api.router import _get_session as _exp_gs
+        _c2_session_deps.append(_exp_gs)
+    except ImportError:
+        pass
+    try:
+        from .modules.talento_humano.situaciones.api.router import _get_session as _sit_gs
+        _c2_session_deps.append(_sit_gs)
+    except ImportError:
+        pass
+    try:
+        from .modules.talento_humano.seleccion.api.router import _get_session as _sel_gs
+        _c2_session_deps.append(_sel_gs)
+    except ImportError:
+        pass
+    try:
+        from .modules.talento_humano.dotacion.api.router import _get_session as _dot_gs
+        _c2_session_deps.append(_dot_gs)
+    except ImportError:
+        pass
+    try:
+        from .modules.evaluacion.competencias.api.router import _get_session as _comp_gs
+        _c2_session_deps.append(_comp_gs)
+    except ImportError:
+        pass
+    try:
+        from .modules.evaluacion.desempeno.api.router import _get_session as _eval_gs
+        _c2_session_deps.append(_eval_gs)
+    except ImportError:
+        pass
+    try:
+        from .modules.evaluacion.manuales.api.router import _get_session as _man_gs
+        _c2_session_deps.append(_man_gs)
+    except ImportError:
+        pass
+    try:
+        from .modules.estructura.calendario.api.router import _get_session as _cal_gs
+        _c2_session_deps.append(_cal_gs)
+    except ImportError:
+        pass
+    try:
+        from .modules.estructura.sedes.api.router import _get_session as _sed_gs
+        _c2_session_deps.append(_sed_gs)
+    except ImportError:
+        pass
+    try:
+        from .modules.estructura.entidad.api.router import _get_session as _ent_gs
+        _c2_session_deps.append(_ent_gs)
+    except ImportError:
+        pass
+    try:
+        from .modules.estructura.organigrama.api.router import _get_session as _org_gs
+        _c2_session_deps.append(_org_gs)
+    except ImportError:
+        pass
+    try:
+        from .modules.estructura.planta_cargos.api.router import _get_session as _pc_gs
+        _c2_session_deps.append(_pc_gs)
+    except ImportError:
+        pass
+    try:
+        from .modules.integraciones.workflow.api.router import _get_session as _wf_gs
+        _c2_session_deps.append(_wf_gs)
+    except ImportError:
+        pass
+    try:
+        from .modules.integraciones.notificaciones.api.router import _get_session as _notif_gs
+        _c2_session_deps.append(_notif_gs)
+    except ImportError:
+        pass
+    try:
+        from .modules.integraciones.reportes.api.router import _get_session as _rep_gs
+        _c2_session_deps.append(_rep_gs)
+    except ImportError:
+        pass
+
+    for dep_fn in _c2_session_deps:
+        fastapi_app.dependency_overrides[dep_fn] = _tenant_session_override
+
     fastapi_app.add_middleware(
         JWTAuthMiddleware,
         jwt_provider=jwt_provider,

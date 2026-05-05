@@ -1,15 +1,12 @@
 import { test, expect } from "@playwright/test";
-import { getToken as login, get, post, patch } from "./helpers";
+import { getToken as login, get, post, patch, CARGO_ID } from "./helpers";
 
-let token: string;
+let token: string | null;
 let periodoId: string;
-let cargoId: string;
+const cargoId = CARGO_ID;
 
 test.beforeAll(async ({ request }) => {
   token = await login(request);
-  const cargos = await get(request, token, "/api/v1/maestros/cargos");
-  const body = await cargos.json();
-  if (body.length > 0) cargoId = body[0].id;
 });
 
 // ── Competencias (Catálogo) ───────────────────────────────────
