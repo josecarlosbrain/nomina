@@ -132,6 +132,26 @@ from .modules.evaluacion.manuales.api.router import (
     create_router as create_man_router,
     get_session_dependency as man_session_dep,
 )
+from .modules.estructura.calendario.api.router import (
+    create_router as create_cal_router,
+    get_session_dependency as cal_session_dep,
+)
+from .modules.estructura.sedes.api.router import (
+    create_router as create_sed_router,
+    get_session_dependency as sed_session_dep,
+)
+from .modules.estructura.entidad.api.router import (
+    create_router as create_ent_router,
+    get_session_dependency as ent_session_dep,
+)
+from .modules.estructura.organigrama.api.router import (
+    create_router as create_org_router,
+    get_session_dependency as org_session_dep,
+)
+from .modules.estructura.planta_cargos.api.router import (
+    create_router as create_pc_router,
+    get_session_dependency as pc_session_dep,
+)
 
 
 _API_PREFIX = "/api/v1"
@@ -166,6 +186,11 @@ _ROUTER_FACTORIES = (
     (create_comp_router, comp_session_dep),
     (create_eval_router, eval_session_dep),
     (create_man_router, man_session_dep),
+    (create_cal_router, cal_session_dep),
+    (create_sed_router, sed_session_dep),
+    (create_ent_router, ent_session_dep),
+    (create_org_router, org_session_dep),
+    (create_pc_router, pc_session_dep),
 )
 
 

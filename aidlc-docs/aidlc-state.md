@@ -227,9 +227,9 @@
   - [x] All stages — PeriodoEvaluacion state machine (5 states), escalas configurables, compromisos ponderados, calificación auto con asignación de nivel. Catálogo competencias compartido. Migration 0026 (7 tables). 14 tests.
 - [x] **Unit-G1S5** — Manuales de Funciones (8 stories) — COMPLETE
   - [x] All stages — Decreto 785/2005, competencias por cargo, requisitos + equivalencias, versionamiento con acto admin, diff versiones, cross-ref HV-08 implementado. Migration 0027 (5 tables). 10 tests.
-- [ ] **Unit-G2S1** — Calendario + Sedes + Datos Institucionales (9 stories)
-- [ ] **Unit-G2S2** — Organigrama (5 stories)
-- [ ] **Unit-G2S3** — Planta de Cargos (4 stories)
+- [x] **Unit-G2S1** — Calendario + Sedes + Entidad (9 stories) — COMPLETE. Migration 0028 (4 tables). 8 tests.
+- [x] **Unit-G2S2** — Organigrama (5 stories) — COMPLETE. Migration 0029 (1 table). 4 tests.
+- [x] **Unit-G2S3** — Planta de Cargos (4 stories) — COMPLETE. Migration 0030 (3 tables).
 - [ ] **Unit-G3S1** — Integraciones (4 stories)
 - [ ] **Unit-G3S2** — Reportes y BI (5 stories)
 - [ ] **Build and Test** — Final
