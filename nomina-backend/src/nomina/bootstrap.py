@@ -116,6 +116,24 @@ class JWTAuthMiddleware(BaseHTTPMiddleware):
         if not auth.lower().startswith("bearer "):
             if self.required:
                 return JSONResponse({"detail": "missing bearer token"}, status_code=401)
+            # Fallback: use X-Tenant-Id header for RLS when auth not required
+            fallback_tid = request.headers.get("x-tenant-id")
+            if fallback_tid:
+                try:
+                    TenantContext.set(
+                        TenantInfo(
+                            tenant_id=UUID(fallback_tid),
+                            user_id=UUID("00000000-0000-0000-0000-000000000000"),
+                            rol="ADMIN",
+                            mfa_verified=False,
+                        )
+                    )
+                    response = await call_next(request)
+                    TenantContext.reset()
+                    return response
+                except Exception:
+                    TenantContext.reset()
+                    raise
             return await call_next(request)
 
         token = auth.split(" ", 1)[1]
