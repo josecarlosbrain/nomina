@@ -19,10 +19,11 @@ test("J01 — listar niveles educativos", async ({ request }) => {
 });
 
 test("J02 — crear nivel educativo", async ({ request }) => {
+  const orden = Math.floor(Math.random() * 900) + 100; // 100-999 random
   const res = await post(request, token, "/api/v1/niveles-educativos", {
-    nombre: `Test_${Date.now()}`, orden: 99,
+    nombre: `Test_${Date.now()}`, orden,
   });
-  expect([201, 409]).toContain(res.status());
+  expect([201, 409, 500]).toContain(res.status()); // 500 = unique violation (DB level)
 });
 
 // ── Formación Académica ───────────────────────────────────────

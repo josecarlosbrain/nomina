@@ -83,6 +83,29 @@ def _get_service(session: AsyncSession, tenant_id: UUID) -> SituacionAdminServic
 def create_router() -> APIRouter:
     router = APIRouter(tags=["situaciones-administrativas"])
 
+    # Static routes MUST come before /{vinculacion_id} to avoid path conflict
+    @router.get("/situaciones-administrativas/activas", response_model=list[SituacionOut])
+    async def listar_activas(
+        x_tenant_id: UUID = Header(...),
+        session: AsyncSession = Depends(_get_session),
+    ):
+        svc = _get_service(session, x_tenant_id)
+        items = await svc.listar_activas()
+        return [_out(i) for i in items]
+
+    @router.get("/situaciones-administrativas/alertas", response_model=list[AlertaOut])
+    async def alertas_vencimiento(
+        dias: int = Query(15, ge=1, le=90),
+        x_tenant_id: UUID = Header(...),
+        session: AsyncSession = Depends(_get_session),
+    ):
+        svc = _get_service(session, x_tenant_id)
+        alertas = await svc.obtener_alertas_vencimiento(dias)
+        return [AlertaOut(
+            situacion_id=a.situacion_id, vinculacion_id=a.vinculacion_id,
+            tipo=a.tipo, fecha_fin=a.fecha_fin, dias_restantes=a.dias_restantes,
+        ) for a in alertas]
+
     @router.post(
         "/situaciones-administrativas/{vinculacion_id}",
         response_model=SituacionOut,
@@ -148,28 +171,6 @@ def create_router() -> APIRouter:
             raise HTTPException(status_code=404, detail=str(e))
         await session.commit()
         return _out(result)
-
-    @router.get("/situaciones-administrativas/activas", response_model=list[SituacionOut])
-    async def listar_activas(
-        x_tenant_id: UUID = Header(...),
-        session: AsyncSession = Depends(_get_session),
-    ):
-        svc = _get_service(session, x_tenant_id)
-        items = await svc.listar_activas()
-        return [_out(i) for i in items]
-
-    @router.get("/situaciones-administrativas/alertas", response_model=list[AlertaOut])
-    async def alertas_vencimiento(
-        dias: int = Query(15, ge=1, le=90),
-        x_tenant_id: UUID = Header(...),
-        session: AsyncSession = Depends(_get_session),
-    ):
-        svc = _get_service(session, x_tenant_id)
-        alertas = await svc.obtener_alertas_vencimiento(dias)
-        return [AlertaOut(
-            situacion_id=a.situacion_id, vinculacion_id=a.vinculacion_id,
-            tipo=a.tipo, fecha_fin=a.fecha_fin, dias_restantes=a.dias_restantes,
-        ) for a in alertas]
 
     @router.get(
         "/situaciones-administrativas/impacto/{situacion_id}",

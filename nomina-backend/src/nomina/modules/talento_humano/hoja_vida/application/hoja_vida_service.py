@@ -211,7 +211,7 @@ class HojaVidaService:
         self, persona_id: UUID, cargo_id: UUID,
         manual_repo=None,
     ) -> ResultadoCumplimiento:
-        from ...evaluacion.manuales.infrastructure.repository import ManualRepository
+        from nomina.modules.evaluacion.manuales.infrastructure.repository import ManualRepository
 
         if manual_repo is None:
             return ResultadoCumplimiento(estado=EstadoCumplimiento.REQUISITOS_NO_DEFINIDOS)

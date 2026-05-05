@@ -271,8 +271,8 @@ def create_router() -> APIRouter:
         session: AsyncSession = Depends(_get_session),
     ):
         from .....modules.m01_maestros.infrastructure.persona_repository import PersonaRepository
-        persona_repo = PersonaRepository(session)
-        persona = await persona_repo.find_by_id(persona_id)
+        persona_repo = PersonaRepository(session, x_tenant_id)
+        persona = await persona_repo.get_domain(persona_id)
         if not persona:
             raise HTTPException(status_code=404, detail="Persona no encontrada")
 
@@ -291,8 +291,8 @@ def create_router() -> APIRouter:
         session: AsyncSession = Depends(_get_session),
     ):
         from .....modules.m01_maestros.infrastructure.persona_repository import PersonaRepository
-        persona_repo = PersonaRepository(session)
-        persona = await persona_repo.find_by_id(persona_id)
+        persona_repo = PersonaRepository(session, x_tenant_id)
+        persona = await persona_repo.get_domain(persona_id)
         if not persona:
             raise HTTPException(status_code=404, detail="Persona no encontrada")
 
