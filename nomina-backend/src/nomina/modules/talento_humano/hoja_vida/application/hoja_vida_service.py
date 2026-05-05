@@ -209,6 +209,56 @@ class HojaVidaService:
 
     async def validar_cumplimiento_cargo(
         self, persona_id: UUID, cargo_id: UUID,
+        manual_repo=None,
     ) -> ResultadoCumplimiento:
-        # Stub: ManualFunciones cross-ref se implementa en Unit-G1S5
-        return ResultadoCumplimiento(estado=EstadoCumplimiento.REQUISITOS_NO_DEFINIDOS)
+        from ...evaluacion.manuales.infrastructure.repository import ManualRepository
+
+        if manual_repo is None:
+            return ResultadoCumplimiento(estado=EstadoCumplimiento.REQUISITOS_NO_DEFINIDOS)
+
+        manual = await manual_repo.obtener_vigente(cargo_id)
+        if not manual or not manual.requisito:
+            return ResultadoCumplimiento(estado=EstadoCumplimiento.REQUISITOS_NO_DEFINIDOS)
+
+        hv = await self.obtener_hoja_vida_completa(persona_id, "", "", "")
+        req = manual.requisito
+        brechas = []
+
+        # Comparar educación
+        nivel_req_id = req.nivel_educativo_minimo_id
+        nivel_req = await self._nivel.get(nivel_req_id)
+        nivel_req_orden = nivel_req.orden if nivel_req else 0
+        nivel_actual_orden = hv.nivel_educativo_maximo.orden if hv.nivel_educativo_maximo else 0
+        cumple_edu = nivel_actual_orden >= nivel_req_orden
+        if not cumple_edu:
+            brechas.append(BrechaCumplimiento(
+                tipo="educacion",
+                requerido=nivel_req.nombre if nivel_req else "N/A",
+                actual=hv.nivel_educativo_maximo.nombre if hv.nivel_educativo_maximo else "Sin formación",
+                detalle=f"Nivel requerido: orden {nivel_req_orden}, actual: {nivel_actual_orden}",
+            ))
+
+        # Comparar experiencia
+        if req.tipo_experiencia.value == "publica":
+            meses_actual = hv.total_meses_experiencia_publica
+        elif req.tipo_experiencia.value == "privada":
+            meses_actual = hv.total_meses_experiencia_privada
+        else:
+            meses_actual = hv.total_meses_experiencia
+        cumple_exp = meses_actual >= req.experiencia_minima_meses
+        if not cumple_exp:
+            brechas.append(BrechaCumplimiento(
+                tipo="experiencia",
+                requerido=f"{req.experiencia_minima_meses} meses ({req.tipo_experiencia.value})",
+                actual=f"{meses_actual} meses",
+                detalle=f"Faltan {req.experiencia_minima_meses - meses_actual} meses",
+            ))
+
+        if cumple_edu and cumple_exp:
+            estado = EstadoCumplimiento.CUMPLE
+        elif cumple_edu or cumple_exp:
+            estado = EstadoCumplimiento.PARCIAL
+        else:
+            estado = EstadoCumplimiento.NO_CUMPLE
+
+        return ResultadoCumplimiento(estado=estado, brechas=brechas)

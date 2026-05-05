@@ -128,6 +128,10 @@ from .modules.evaluacion.desempeno.api.router import (
     create_router as create_eval_router,
     get_session_dependency as eval_session_dep,
 )
+from .modules.evaluacion.manuales.api.router import (
+    create_router as create_man_router,
+    get_session_dependency as man_session_dep,
+)
 
 
 _API_PREFIX = "/api/v1"
@@ -161,6 +165,7 @@ _ROUTER_FACTORIES = (
     (create_dot_router, dot_session_dep),
     (create_comp_router, comp_session_dep),
     (create_eval_router, eval_session_dep),
+    (create_man_router, man_session_dep),
 )
 
 
