@@ -1,0 +1,43 @@
+services:
+  db:
+    image: postgres:16-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=nomina
+      - POSTGRES_PASSWORD=nomina
+      - POSTGRES_DB=nomina
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nomina"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  backend:
+    image: nomina-backend
+    ports:
+      - "8765:8000"
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://nomina:nomina@db:5432/nomina
+      - AUTH_REQUIRED=1
+      - CORS_ORIGINS=http://localhost:3000,http://${SERVER_IP:-localhost}:3000
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    image: nomina-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_BASE=http://${SERVER_IP:-localhost}:8765
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  pgdata:

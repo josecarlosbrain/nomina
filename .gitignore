@@ -46,3 +46,4 @@ uploads/
 
 # Benchmarks
 .benchmarks/
+deploy/nomina-images.tar.gz
