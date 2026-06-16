@@ -1,0 +1,28 @@
+{
+  "name": "nomina-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "lucide-react": "^1.7.0",
+    "next": "14.2.35",
+    "react": "^18",
+    "react-dom": "^18"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "browserslist": "^4.28.2",
+    "caniuse-lite": "^1.0.30001787",
+    "postcss": "^8",
+    "postcss-selector-parser": "^7.1.1",
+    "tailwindcss": "^3.4.1",
+    "typescript": "^5"
+  }
+}
