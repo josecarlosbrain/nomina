@@ -39,6 +39,17 @@ async def _get_session() -> AsyncSession:  # pragma: no cover
     raise NotImplementedError("session dependency must be overridden")
 
 
+async def _get_tenant_id(x_tenant_id: str | None = Header(default=None)) -> UUID:
+    from .....core.tenant.domain.tenant_context import TenantContext
+    ctx = TenantContext.current()
+    if ctx and ctx.tenant_id:
+        return ctx.tenant_id
+    if x_tenant_id is None:
+        from fastapi import HTTPException
+        raise HTTPException(422, "X-Tenant-Id requerido")
+    return UUID(x_tenant_id)
+
+
 def get_session_dependency():
     return _get_session
 
@@ -67,7 +78,7 @@ def create_router() -> APIRouter:
 
     @router.get("/niveles-educativos", response_model=list[NivelEducativoOut])
     async def listar_niveles(
-        x_tenant_id: UUID = Header(...),
+        x_tenant_id: UUID = Depends(_get_tenant_id),
         session: AsyncSession = Depends(_get_session),
     ):
         repo = NivelEducativoRepository(session)
@@ -77,7 +88,7 @@ def create_router() -> APIRouter:
     @router.post("/niveles-educativos", response_model=NivelEducativoOut, status_code=201)
     async def crear_nivel(
         body: NivelEducativoIn,
-        x_tenant_id: UUID = Header(...),
+        x_tenant_id: UUID = Depends(_get_tenant_id),
         session: AsyncSession = Depends(_get_session),
     ):
         from uuid import uuid4
@@ -94,7 +105,7 @@ def create_router() -> APIRouter:
     async def crear_formacion(
         persona_id: UUID,
         body: FormacionIn,
-        x_tenant_id: UUID = Header(...),
+        x_tenant_id: UUID = Depends(_get_tenant_id),
         session: AsyncSession = Depends(_get_session),
     ):
         svc = _get_service(session, x_tenant_id)
@@ -108,7 +119,7 @@ def create_router() -> APIRouter:
     @router.get("/hoja-vida/{persona_id}/formacion", response_model=list[FormacionOut])
     async def listar_formacion(
         persona_id: UUID,
-        x_tenant_id: UUID = Header(...),
+        x_tenant_id: UUID = Depends(_get_tenant_id),
         session: AsyncSession = Depends(_get_session),
     ):
         svc = _get_service(session, x_tenant_id)
@@ -120,7 +131,7 @@ def create_router() -> APIRouter:
         persona_id: UUID,
         formacion_id: UUID,
         body: FormacionIn,
-        x_tenant_id: UUID = Header(...),
+        x_tenant_id: UUID = Depends(_get_tenant_id),
         session: AsyncSession = Depends(_get_session),
     ):
         svc = _get_service(session, x_tenant_id)
@@ -135,7 +146,7 @@ def create_router() -> APIRouter:
     async def eliminar_formacion(
         persona_id: UUID,
         formacion_id: UUID,
-        x_tenant_id: UUID = Header(...),
+        x_tenant_id: UUID = Depends(_get_tenant_id),
         session: AsyncSession = Depends(_get_session),
     ):
         svc = _get_service(session, x_tenant_id)
@@ -148,7 +159,7 @@ def create_router() -> APIRouter:
     async def crear_experiencia(
         persona_id: UUID,
         body: ExperienciaIn,
-        x_tenant_id: UUID = Header(...),
+        x_tenant_id: UUID = Depends(_get_tenant_id),
         session: AsyncSession = Depends(_get_session),
     ):
         svc = _get_service(session, x_tenant_id)
@@ -162,7 +173,7 @@ def create_router() -> APIRouter:
     @router.get("/hoja-vida/{persona_id}/experiencia", response_model=list[ExperienciaOut])
     async def listar_experiencia(
         persona_id: UUID,
-        x_tenant_id: UUID = Header(...),
+        x_tenant_id: UUID = Depends(_get_tenant_id),
         session: AsyncSession = Depends(_get_session),
     ):
         svc = _get_service(session, x_tenant_id)
@@ -175,7 +186,7 @@ def create_router() -> APIRouter:
     async def crear_tarjeta(
         persona_id: UUID,
         body: TarjetaIn,
-        x_tenant_id: UUID = Header(...),
+        x_tenant_id: UUID = Depends(_get_tenant_id),
         session: AsyncSession = Depends(_get_session),
     ):
         svc = _get_service(session, x_tenant_id)
@@ -189,7 +200,7 @@ def create_router() -> APIRouter:
     @router.get("/hoja-vida/{persona_id}/tarjeta-profesional", response_model=TarjetaOut | None)
     async def obtener_tarjeta(
         persona_id: UUID,
-        x_tenant_id: UUID = Header(...),
+        x_tenant_id: UUID = Depends(_get_tenant_id),
         session: AsyncSession = Depends(_get_session),
     ):
         svc = _get_service(session, x_tenant_id)
@@ -203,7 +214,7 @@ def create_router() -> APIRouter:
     async def crear_competencia(
         persona_id: UUID,
         body: CompetenciaEmpleadoIn,
-        x_tenant_id: UUID = Header(...),
+        x_tenant_id: UUID = Depends(_get_tenant_id),
         session: AsyncSession = Depends(_get_session),
     ):
         svc = _get_service(session, x_tenant_id)
@@ -214,7 +225,7 @@ def create_router() -> APIRouter:
     @router.get("/hoja-vida/{persona_id}/competencias", response_model=list[CompetenciaEmpleadoOut])
     async def listar_competencias(
         persona_id: UUID,
-        x_tenant_id: UUID = Header(...),
+        x_tenant_id: UUID = Depends(_get_tenant_id),
         session: AsyncSession = Depends(_get_session),
     ):
         svc = _get_service(session, x_tenant_id)
@@ -227,7 +238,7 @@ def create_router() -> APIRouter:
     async def crear_certificacion(
         persona_id: UUID,
         body: CertificacionIn,
-        x_tenant_id: UUID = Header(...),
+        x_tenant_id: UUID = Depends(_get_tenant_id),
         session: AsyncSession = Depends(_get_session),
     ):
         svc = _get_service(session, x_tenant_id)
@@ -238,7 +249,7 @@ def create_router() -> APIRouter:
     @router.get("/hoja-vida/{persona_id}/certificaciones", response_model=list[CertificacionOut])
     async def listar_certificaciones(
         persona_id: UUID,
-        x_tenant_id: UUID = Header(...),
+        x_tenant_id: UUID = Depends(_get_tenant_id),
         session: AsyncSession = Depends(_get_session),
     ):
         repo = CertificacionRepository(session)
@@ -251,7 +262,7 @@ def create_router() -> APIRouter:
     async def subir_foto(
         persona_id: UUID,
         file: UploadFile = File(...),
-        x_tenant_id: UUID = Header(...),
+        x_tenant_id: UUID = Depends(_get_tenant_id),
         session: AsyncSession = Depends(_get_session),
     ):
         svc = _get_service(session, x_tenant_id)
@@ -267,7 +278,7 @@ def create_router() -> APIRouter:
     @router.get("/hoja-vida/{persona_id}/completa", response_model=HojaVidaCompletaOut)
     async def obtener_completa(
         persona_id: UUID,
-        x_tenant_id: UUID = Header(...),
+        x_tenant_id: UUID = Depends(_get_tenant_id),
         session: AsyncSession = Depends(_get_session),
     ):
         from .....modules.m01_maestros.infrastructure.persona_repository import PersonaRepository
@@ -287,7 +298,7 @@ def create_router() -> APIRouter:
     @router.get("/hoja-vida/{persona_id}/pdf")
     async def descargar_pdf(
         persona_id: UUID,
-        x_tenant_id: UUID = Header(...),
+        x_tenant_id: UUID = Depends(_get_tenant_id),
         session: AsyncSession = Depends(_get_session),
     ):
         from .....modules.m01_maestros.infrastructure.persona_repository import PersonaRepository
@@ -313,7 +324,7 @@ def create_router() -> APIRouter:
     async def validar_cumplimiento(
         persona_id: UUID,
         cargo_id: UUID,
-        x_tenant_id: UUID = Header(...),
+        x_tenant_id: UUID = Depends(_get_tenant_id),
         session: AsyncSession = Depends(_get_session),
     ):
         svc = _get_service(session, x_tenant_id)

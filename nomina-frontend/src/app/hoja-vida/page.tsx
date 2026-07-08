@@ -44,7 +44,7 @@ interface HojaVidaCompleta {
 }
 
 export default function HojaVidaPage() {
-  const { token } = useAuth();
+  const { user } = useAuth();
   const [personaId, setPersonaId] = useState("");
   const [hv, setHv] = useState<HojaVidaCompleta | null>(null);
   const [loading, setLoading] = useState(false);
@@ -55,7 +55,7 @@ export default function HojaVidaPage() {
     setLoading(true);
     setError("");
     try {
-      const data = await api(`/api/v1/hoja-vida/${personaId}/completa`);
+      const data = await api<HojaVidaCompleta>(`/api/v1/hoja-vida/${personaId}/completa`);
       setHv(data);
     } catch (e: any) {
       setError(e.message || "Error al buscar");
@@ -76,7 +76,7 @@ export default function HojaVidaPage() {
 
   return (
     <AppShell>
-      <SectionHeader title="Hoja de Vida Integral" subtitle="Consulta y gestión de hojas de vida de empleados" />
+      <SectionHeader title="Hoja de Vida Integral" description="Consulta y gestión de hojas de vida de empleados" />
 
       <div className="flex gap-3 mb-6">
         <Input

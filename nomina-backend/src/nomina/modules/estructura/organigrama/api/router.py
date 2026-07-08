@@ -34,6 +34,16 @@ class DepOut(BaseModel):
 
 async def _get_session() -> AsyncSession:  # pragma: no cover
     raise NotImplementedError
+
+async def _get_tenant_id(x_tenant_id: str | None = Header(default=None)) -> UUID:
+    from .....core.tenant.domain.tenant_context import TenantContext
+    ctx = TenantContext.current()
+    if ctx and ctx.tenant_id:
+        return ctx.tenant_id
+    if x_tenant_id is None:
+        from fastapi import HTTPException
+        raise HTTPException(422, "X-Tenant-Id requerido")
+    return UUID(x_tenant_id)
 def get_session_dependency():
     return _get_session
 
@@ -41,7 +51,7 @@ def create_router() -> APIRouter:
     r = APIRouter(tags=["organigrama"])
 
     @r.post("/organigrama/dependencias", response_model=DepOut, status_code=201)
-    async def crear(body: DepIn, x_tenant_id: UUID = Header(...), session: AsyncSession = Depends(_get_session)):
+    async def crear(body: DepIn,  x_tenant_id: UUID = Depends(_get_tenant_id), session: AsyncSession = Depends(_get_session)):
         repo = DependenciaRepository(session)
         e = Dependencia(id=uuid4(), tenant_id=x_tenant_id, **body.model_dump())
         await repo.save(e)
@@ -49,20 +59,20 @@ def create_router() -> APIRouter:
         return _out(e)
 
     @r.get("/organigrama/dependencias", response_model=list[DepOut])
-    async def listar(x_tenant_id: UUID = Header(...), session: AsyncSession = Depends(_get_session)):
+    async def listar( x_tenant_id: UUID = Depends(_get_tenant_id), session: AsyncSession = Depends(_get_session)):
         repo = DependenciaRepository(session)
         items = await repo.listar(x_tenant_id)
         return [_out(d) for d in items]
 
     @r.get("/organigrama/arbol")
-    async def arbol(x_tenant_id: UUID = Header(...), session: AsyncSession = Depends(_get_session)):
+    async def arbol( x_tenant_id: UUID = Depends(_get_tenant_id), session: AsyncSession = Depends(_get_session)):
         repo = DependenciaRepository(session)
         deps = await repo.listar(x_tenant_id)
         tree = construir_arbol(deps)
         return [_tree_out(n) for n in tree]
 
     @r.put("/organigrama/dependencias/{dep_id}", response_model=DepOut)
-    async def actualizar(dep_id: UUID, body: DepIn, x_tenant_id: UUID = Header(...), session: AsyncSession = Depends(_get_session)):
+    async def actualizar(dep_id: UUID, body: DepIn,  x_tenant_id: UUID = Depends(_get_tenant_id), session: AsyncSession = Depends(_get_session)):
         repo = DependenciaRepository(session)
         existing = await repo.get(dep_id)
         if not existing:
@@ -74,13 +84,13 @@ def create_router() -> APIRouter:
         return _out(existing)
 
     @r.delete("/organigrama/dependencias/{dep_id}", status_code=204)
-    async def eliminar(dep_id: UUID, x_tenant_id: UUID = Header(...), session: AsyncSession = Depends(_get_session)):
+    async def eliminar(dep_id: UUID,  x_tenant_id: UUID = Depends(_get_tenant_id), session: AsyncSession = Depends(_get_session)):
         repo = DependenciaRepository(session)
         await repo.delete(dep_id)
         await session.commit()
 
     @r.get("/organigrama/sin-responsable", response_model=list[DepOut])
-    async def sin_responsable(x_tenant_id: UUID = Header(...), session: AsyncSession = Depends(_get_session)):
+    async def sin_responsable( x_tenant_id: UUID = Depends(_get_tenant_id), session: AsyncSession = Depends(_get_session)):
         repo = DependenciaRepository(session)
         items = await repo.sin_responsable(x_tenant_id)
         return [_out(d) for d in items]

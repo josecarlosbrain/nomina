@@ -21,7 +21,7 @@ export default function ExpedientePage() {
     setLoading(true);
     setError("");
     try {
-      const data = await api(`/api/v1/expediente/${vincId}/documentos`);
+      const data = await api<{ items: Documento[]; total: number }>(`/api/v1/expediente/${vincId}/documentos`);
       setDocs(data.items || []);
       setTotal(data.total || 0);
     } catch (e: any) {
@@ -34,7 +34,7 @@ export default function ExpedientePage() {
 
   async function descargar(docId: string) {
     try {
-      const data = await api(`/api/v1/expediente/documentos/${docId}/descargar`);
+      const data = await api<{ download_url?: string }>(`/api/v1/expediente/documentos/${docId}/descargar`);
       if (data.download_url) window.open(data.download_url, "_blank");
     } catch {
       setError("Error al generar enlace de descarga");
@@ -43,7 +43,7 @@ export default function ExpedientePage() {
 
   return (
     <AppShell>
-      <SectionHeader title="Expediente Digital" subtitle="Documentos del empleado almacenados en S3" />
+      <SectionHeader title="Expediente Digital" description="Documentos del empleado almacenados en S3" />
       <div className="flex gap-3 mb-6">
         <Input placeholder="ID vinculación..." value={vincId} onChange={(e) => setVincId(e.target.value)} data-testid="exp-vinc-input" aria-label="ID de vinculación" />
         <Button onClick={buscar} loading={loading} data-testid="exp-buscar-btn"><Search className="w-4 h-4 mr-1" /> Buscar</Button>
@@ -66,7 +66,7 @@ export default function ExpedientePage() {
               ))}
             </tbody>
           </table>
-        </Card>
+        </div></Card>
       ) : <EmptyState icon={FileText} title="Sin documentos" description="Busque por vinculación" />}
     </AppShell>
   );

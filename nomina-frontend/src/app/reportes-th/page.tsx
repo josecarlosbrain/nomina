@@ -8,7 +8,7 @@ import { API_BASE } from "@/lib/api";
 export default function ReportesTHPage() {
   return (
     <AppShell>
-      <SectionHeader title="Reportes de Gestión Humana" subtitle="Reportes operacionales, gerenciales y BI" />
+      <SectionHeader title="Reportes de Gestión Humana" description="Reportes operacionales, gerenciales y BI" />
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <Card>
           <h3 className="font-semibold flex items-center gap-2"><BarChart3 className="w-4 h-4" /> Listado Empleados</h3>

@@ -11,11 +11,11 @@ export default function DotacionPage() {
   const [articulos, setArticulos] = useState<Articulo[]>([]);
   const [tab, setTab] = useState<"catalogo"|"entregas"|"ordenes">("catalogo");
 
-  useEffect(() => { api("/api/v1/dotacion/articulos").then(setArticulos).catch(() => {}); }, []);
+  useEffect(() => { api<Articulo[]>("/api/v1/dotacion/articulos").then(setArticulos).catch(() => {}); }, []);
 
   return (
     <AppShell>
-      <SectionHeader title="Control de Dotación" subtitle="Catálogo, tallas, proveedores, órdenes y entregas" />
+      <SectionHeader title="Control de Dotación" description="Catálogo, tallas, proveedores, órdenes y entregas" />
       <div className="flex gap-2 mb-6">
         {(["catalogo","entregas","ordenes"] as const).map((t) => (
           <Button key={t} variant={tab === t ? "primary" : "secondary"} size="sm" onClick={() => setTab(t)} data-testid={`dot-tab-${t}`}>

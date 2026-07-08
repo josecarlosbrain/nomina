@@ -59,6 +59,6 @@ class JWTClaims:
             "iss": self.iss,
             "aud": self.aud,
         }
-        if self.rol != Role.SUPER_ADMIN:
+        if self.tenant_id is not None:
             d["tenant_id"] = self.tenant_id
         return d

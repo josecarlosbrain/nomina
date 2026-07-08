@@ -72,6 +72,16 @@ async def _get_session() -> AsyncSession:  # pragma: no cover
     raise NotImplementedError("session dependency must be overridden")
 
 
+async def _get_tenant_id(x_tenant_id: str | None = Header(default=None)) -> UUID:
+    from .....core.tenant.domain.tenant_context import TenantContext
+    ctx = TenantContext.current()
+    if ctx and ctx.tenant_id:
+        return ctx.tenant_id
+    if x_tenant_id is None:
+        raise HTTPException(422, "X-Tenant-Id requerido")
+    return UUID(x_tenant_id)
+
+
 def get_session_dependency():
     return _get_session
 
@@ -86,7 +96,7 @@ def create_router() -> APIRouter:
     # Static routes MUST come before /{vinculacion_id} to avoid path conflict
     @router.get("/situaciones-administrativas/activas", response_model=list[SituacionOut])
     async def listar_activas(
-        x_tenant_id: UUID = Header(...),
+        x_tenant_id: UUID = Depends(_get_tenant_id),
         session: AsyncSession = Depends(_get_session),
     ):
         svc = _get_service(session, x_tenant_id)
@@ -96,7 +106,7 @@ def create_router() -> APIRouter:
     @router.get("/situaciones-administrativas/alertas", response_model=list[AlertaOut])
     async def alertas_vencimiento(
         dias: int = Query(15, ge=1, le=90),
-        x_tenant_id: UUID = Header(...),
+        x_tenant_id: UUID = Depends(_get_tenant_id),
         session: AsyncSession = Depends(_get_session),
     ):
         svc = _get_service(session, x_tenant_id)
@@ -114,7 +124,7 @@ def create_router() -> APIRouter:
     async def crear_situacion(
         vinculacion_id: UUID,
         body: SituacionIn,
-        x_tenant_id: UUID = Header(...),
+        x_tenant_id: UUID = Depends(_get_tenant_id),
         session: AsyncSession = Depends(_get_session),
     ):
         svc = _get_service(session, x_tenant_id)
@@ -145,7 +155,7 @@ def create_router() -> APIRouter:
         vinculacion_id: UUID,
         tipo: Optional[TipoSituacion] = Query(None),
         estado: Optional[EstadoSituacion] = Query(None),
-        x_tenant_id: UUID = Header(...),
+        x_tenant_id: UUID = Depends(_get_tenant_id),
         session: AsyncSession = Depends(_get_session),
     ):
         svc = _get_service(session, x_tenant_id)
@@ -159,7 +169,7 @@ def create_router() -> APIRouter:
     async def cambiar_estado(
         situacion_id: UUID,
         body: CambioEstadoIn,
-        x_tenant_id: UUID = Header(...),
+        x_tenant_id: UUID = Depends(_get_tenant_id),
         session: AsyncSession = Depends(_get_session),
     ):
         svc = _get_service(session, x_tenant_id)
@@ -178,7 +188,7 @@ def create_router() -> APIRouter:
     )
     async def impacto_nomina(
         situacion_id: UUID,
-        x_tenant_id: UUID = Header(...),
+        x_tenant_id: UUID = Depends(_get_tenant_id),
         session: AsyncSession = Depends(_get_session),
     ):
         svc = _get_service(session, x_tenant_id)
@@ -197,7 +207,7 @@ def create_router() -> APIRouter:
     )
     async def vista_unificada(
         vinculacion_id: UUID,
-        x_tenant_id: UUID = Header(...),
+        x_tenant_id: UUID = Depends(_get_tenant_id),
         session: AsyncSession = Depends(_get_session),
     ):
         svc = _get_service(session, x_tenant_id)

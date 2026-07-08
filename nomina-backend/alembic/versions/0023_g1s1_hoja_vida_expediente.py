@@ -23,7 +23,7 @@ def upgrade() -> None:
     op.create_table(
         "nivel_educativo",
         sa.Column("id", UUID(as_uuid=True), primary_key=True, server_default=sa.text("gen_random_uuid()")),
-        sa.Column("tenant_id", UUID(as_uuid=True), sa.ForeignKey("empresa.id"), nullable=False),
+        sa.Column("tenant_id", UUID(as_uuid=True), nullable=False),
         sa.Column("nombre", sa.String(100), nullable=False),
         sa.Column("orden", sa.Integer, nullable=False),
         sa.Column("activo", sa.Boolean, nullable=False, server_default=sa.text("true")),

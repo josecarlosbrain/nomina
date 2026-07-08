@@ -30,6 +30,16 @@ class SedeOut(BaseModel):
 
 async def _get_session() -> AsyncSession:  # pragma: no cover
     raise NotImplementedError
+
+async def _get_tenant_id(x_tenant_id: str | None = Header(default=None)) -> UUID:
+    from .....core.tenant.domain.tenant_context import TenantContext
+    ctx = TenantContext.current()
+    if ctx and ctx.tenant_id:
+        return ctx.tenant_id
+    if x_tenant_id is None:
+        raise HTTPException(422, "X-Tenant-Id requerido")
+    return UUID(x_tenant_id)
+
 def get_session_dependency():
     return _get_session
 
@@ -37,7 +47,7 @@ def create_router() -> APIRouter:
     r = APIRouter(tags=["sedes"])
 
     @r.post("/sedes", response_model=SedeOut, status_code=201)
-    async def crear(body: SedeIn, x_tenant_id: UUID = Header(...), session: AsyncSession = Depends(_get_session)):
+    async def crear(body: SedeIn, x_tenant_id: UUID = Depends(_get_tenant_id), session: AsyncSession = Depends(_get_session)):
         repo = SedeRepository(session)
         e = Sede(id=uuid4(), tenant_id=x_tenant_id, **body.model_dump())
         await repo.save(e)
@@ -45,13 +55,13 @@ def create_router() -> APIRouter:
         return _out(e)
 
     @r.get("/sedes", response_model=list[SedeOut])
-    async def listar(activas: bool = True, x_tenant_id: UUID = Header(...), session: AsyncSession = Depends(_get_session)):
+    async def listar(activas: bool = True, x_tenant_id: UUID = Depends(_get_tenant_id), session: AsyncSession = Depends(_get_session)):
         repo = SedeRepository(session)
         items = await repo.listar(x_tenant_id, activas)
         return [_out(s) for s in items]
 
     @r.put("/sedes/{sede_id}", response_model=SedeOut)
-    async def actualizar(sede_id: UUID, body: SedeIn, x_tenant_id: UUID = Header(...), session: AsyncSession = Depends(_get_session)):
+    async def actualizar(sede_id: UUID, body: SedeIn, x_tenant_id: UUID = Depends(_get_tenant_id), session: AsyncSession = Depends(_get_session)):
         repo = SedeRepository(session)
         existing = await repo.get(sede_id)
         if not existing:
@@ -63,7 +73,7 @@ def create_router() -> APIRouter:
         return _out(existing)
 
     @r.patch("/sedes/{sede_id}/desactivar", status_code=204)
-    async def desactivar(sede_id: UUID, x_tenant_id: UUID = Header(...), session: AsyncSession = Depends(_get_session)):
+    async def desactivar(sede_id: UUID, x_tenant_id: UUID = Depends(_get_tenant_id), session: AsyncSession = Depends(_get_session)):
         repo = SedeRepository(session)
         existing = await repo.get(sede_id)
         if not existing:

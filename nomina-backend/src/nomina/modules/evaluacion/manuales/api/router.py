@@ -69,6 +69,16 @@ class DiffOut(BaseModel):
 async def _get_session() -> AsyncSession:  # pragma: no cover
     raise NotImplementedError
 
+async def _get_tenant_id(x_tenant_id: str | None = Header(default=None)) -> UUID:
+    from .....core.tenant.domain.tenant_context import TenantContext
+    ctx = TenantContext.current()
+    if ctx and ctx.tenant_id:
+        return ctx.tenant_id
+    if x_tenant_id is None:
+        from fastapi import HTTPException
+        raise HTTPException(422, "X-Tenant-Id requerido")
+    return UUID(x_tenant_id)
+
 def get_session_dependency():
     return _get_session
 
@@ -79,7 +89,7 @@ def create_router() -> APIRouter:
     r = APIRouter(tags=["manuales-funciones"])
 
     @r.post("/manuales-funciones/{cargo_id}", response_model=ManualOut, status_code=201)
-    async def crear(cargo_id: UUID, body: ManualIn, x_tenant_id: UUID = Header(...), session: AsyncSession = Depends(_get_session)):
+    async def crear(cargo_id: UUID, body: ManualIn,  x_tenant_id: UUID = Depends(_get_tenant_id), session: AsyncSession = Depends(_get_session)):
         svc = _svc(session, x_tenant_id)
         data = body.model_dump()
         data["funciones_esenciales"] = [f.model_dump() for f in body.funciones_esenciales]
@@ -88,33 +98,33 @@ def create_router() -> APIRouter:
         return _out(m)
 
     @r.get("/manuales-funciones/{cargo_id}/vigente", response_model=ManualOut | None)
-    async def vigente(cargo_id: UUID, x_tenant_id: UUID = Header(...), session: AsyncSession = Depends(_get_session)):
+    async def vigente(cargo_id: UUID,  x_tenant_id: UUID = Depends(_get_tenant_id), session: AsyncSession = Depends(_get_session)):
         svc = _svc(session, x_tenant_id)
         m = await svc.obtener_vigente(cargo_id)
         return _out(m) if m else None
 
     @r.get("/manuales-funciones/{cargo_id}/versiones", response_model=list[ManualOut])
-    async def versiones(cargo_id: UUID, x_tenant_id: UUID = Header(...), session: AsyncSession = Depends(_get_session)):
+    async def versiones(cargo_id: UUID,  x_tenant_id: UUID = Depends(_get_tenant_id), session: AsyncSession = Depends(_get_session)):
         svc = _svc(session, x_tenant_id)
         items = await svc.listar_versiones(cargo_id)
         return [_out(m) for m in items]
 
     @r.post("/manuales-funciones/{manual_id}/competencias", status_code=201)
-    async def asignar_competencias(manual_id: UUID, competencias: list[CompCargoIn], x_tenant_id: UUID = Header(...), session: AsyncSession = Depends(_get_session)):
+    async def asignar_competencias(manual_id: UUID, competencias: list[CompCargoIn],  x_tenant_id: UUID = Depends(_get_tenant_id), session: AsyncSession = Depends(_get_session)):
         svc = _svc(session, x_tenant_id)
         await svc.asignar_competencias(manual_id, [c.model_dump() for c in competencias])
         await session.commit()
         return {"status": "ok"}
 
     @r.post("/manuales-funciones/{manual_id}/requisitos", status_code=201)
-    async def definir_requisitos(manual_id: UUID, requisito: RequisitoIn, equivalencias: list[EquivalenciaIn] = [], x_tenant_id: UUID = Header(...), session: AsyncSession = Depends(_get_session)):
+    async def definir_requisitos(manual_id: UUID, requisito: RequisitoIn, equivalencias: list[EquivalenciaIn] = [],  x_tenant_id: UUID = Depends(_get_tenant_id), session: AsyncSession = Depends(_get_session)):
         svc = _svc(session, x_tenant_id)
         await svc.definir_requisitos(manual_id, requisito.model_dump(), [e.model_dump() for e in equivalencias] if equivalencias else None)
         await session.commit()
         return {"status": "ok"}
 
     @r.post("/manuales-funciones/{manual_id}/publicar", response_model=ManualOut)
-    async def publicar(manual_id: UUID, body: PublicarIn, x_tenant_id: UUID = Header(...), session: AsyncSession = Depends(_get_session)):
+    async def publicar(manual_id: UUID, body: PublicarIn,  x_tenant_id: UUID = Depends(_get_tenant_id), session: AsyncSession = Depends(_get_session)):
         svc = _svc(session, x_tenant_id)
         try:
             m = await svc.publicar(manual_id, es_sector_publico=body.es_sector_publico, acto_tipo=body.acto_tipo, acto_numero=body.acto_numero, acto_fecha=body.acto_fecha)
@@ -124,7 +134,7 @@ def create_router() -> APIRouter:
         return _out(m)
 
     @r.get("/manuales-funciones/comparar", response_model=DiffOut)
-    async def comparar(version_a_id: UUID = Query(...), version_b_id: UUID = Query(...), x_tenant_id: UUID = Header(...), session: AsyncSession = Depends(_get_session)):
+    async def comparar(version_a_id: UUID = Query(...), version_b_id: UUID = Query(...),  x_tenant_id: UUID = Depends(_get_tenant_id), session: AsyncSession = Depends(_get_session)):
         svc = _svc(session, x_tenant_id)
         try:
             diff = await svc.comparar_versiones(version_a_id, version_b_id)
@@ -133,7 +143,7 @@ def create_router() -> APIRouter:
         return DiffOut(version_a=diff.version_a, version_b=diff.version_b, campos_modificados=[{"campo": c.campo, "valor_anterior": c.valor_anterior, "valor_nuevo": c.valor_nuevo} for c in diff.campos_modificados])
 
     @r.delete("/manuales-funciones/{manual_id}", status_code=204)
-    async def eliminar_borrador(manual_id: UUID, x_tenant_id: UUID = Header(...), session: AsyncSession = Depends(_get_session)):
+    async def eliminar_borrador(manual_id: UUID,  x_tenant_id: UUID = Depends(_get_tenant_id), session: AsyncSession = Depends(_get_session)):
         svc = _svc(session, x_tenant_id)
         deleted = await svc.eliminar_borrador(manual_id)
         if not deleted:

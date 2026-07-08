@@ -19,7 +19,7 @@ export default function ManualesPage() {
 
   return (
     <AppShell>
-      <SectionHeader title="Manuales de Funciones" subtitle="Fichas de cargo, competencias, requisitos — Decreto 785/2005" />
+      <SectionHeader title="Manuales de Funciones" description="Fichas de cargo, competencias, requisitos — Decreto 785/2005" />
       <div className="flex gap-3 mb-6">
         <Input placeholder="ID de cargo..." value={cargoId} onChange={(e) => setCargoId(e.target.value)} data-testid="mf-cargo-input" />
         <Button onClick={buscar} data-testid="mf-buscar-btn"><Search className="w-4 h-4 mr-1" /> Buscar</Button>

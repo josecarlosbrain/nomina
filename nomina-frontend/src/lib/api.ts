@@ -32,7 +32,8 @@ function getTenantIdFromToken(): string | null {
   return claims?.tenant_id ?? null;
 }
 
-export async function api<T = unknown>(
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function api<T = any>(
   path: string,
   init: RequestInit & { json?: unknown; auth?: boolean } = {}
 ): Promise<T> {

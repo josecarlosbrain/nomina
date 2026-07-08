@@ -27,7 +27,7 @@ def upgrade() -> None:
     op.create_index("ix_linea_pila_tenant", "linea_pila", ["tenant_id"])
 
     # M07 — sustitución pensional
-    op.create_index("ix_beneficiario_sustitucion_tenant_vinc", "beneficiario_sustitucion", ["tenant_id", "vinculacion_id"])
+    op.create_index("ix_beneficiario_sustitucion_tenant_pensionado", "beneficiario_sustitucion", ["tenant_id", "pensionado_id"])
 
     # M12 — liquidación definitiva + DIAN
     op.create_index("ix_liquidacion_definitiva_tenant_vinc", "liquidacion_definitiva", ["tenant_id", "vinculacion_id"])
@@ -49,7 +49,7 @@ def downgrade() -> None:
     op.drop_index("ix_embargo_tenant_vinculacion", "embargo")
     op.drop_index("ix_dian_nomina_electronica_tenant", "dian_nomina_electronica")
     op.drop_index("ix_liquidacion_definitiva_tenant_vinc", "liquidacion_definitiva")
-    op.drop_index("ix_beneficiario_sustitucion_tenant_vinc", "beneficiario_sustitucion")
+    op.drop_index("ix_beneficiario_sustitucion_tenant_pensionado", "beneficiario_sustitucion")
     op.drop_index("ix_linea_pila_tenant", "linea_pila")
     op.drop_index("ix_linea_pila_planilla", "linea_pila")
     op.drop_index("ix_planilla_pila_tenant_periodo", "planilla_pila")

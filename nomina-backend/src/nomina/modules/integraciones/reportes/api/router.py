@@ -9,6 +9,16 @@ from ..operacionales import generar_listado_csv, generar_listado_pdf
 
 async def _get_session() -> AsyncSession:  # pragma: no cover
     raise NotImplementedError
+
+async def _get_tenant_id(x_tenant_id: str | None = Header(default=None)) -> UUID:
+    from .....core.tenant.domain.tenant_context import TenantContext
+    ctx = TenantContext.current()
+    if ctx and ctx.tenant_id:
+        return ctx.tenant_id
+    if x_tenant_id is None:
+        from fastapi import HTTPException
+        raise HTTPException(422, "X-Tenant-Id requerido")
+    return UUID(x_tenant_id)
 def get_session_dependency():
     return _get_session
 
@@ -19,7 +29,7 @@ def create_router() -> APIRouter:
     async def empleados_pdf(
         dependencia_id: Optional[UUID] = None,
         estado: Optional[str] = None,
-        x_tenant_id: UUID = Header(...),
+         x_tenant_id: UUID = Depends(_get_tenant_id),
         session: AsyncSession = Depends(_get_session),
     ):
         filas = await _query_empleados(session, x_tenant_id, dependencia_id, estado)
@@ -32,7 +42,7 @@ def create_router() -> APIRouter:
     async def empleados_csv(
         dependencia_id: Optional[UUID] = None,
         estado: Optional[str] = None,
-        x_tenant_id: UUID = Header(...),
+         x_tenant_id: UUID = Depends(_get_tenant_id),
         session: AsyncSession = Depends(_get_session),
     ):
         filas = await _query_empleados(session, x_tenant_id, dependencia_id, estado)
@@ -44,7 +54,7 @@ def create_router() -> APIRouter:
     @r.get("/reportes/costos-dependencia")
     async def costos_dependencia(
         periodo_id: Optional[UUID] = None,
-        x_tenant_id: UUID = Header(...),
+         x_tenant_id: UUID = Depends(_get_tenant_id),
         session: AsyncSession = Depends(_get_session),
     ):
         # Query real: join vinculacion → cargo → dependencia, sum salarios
@@ -67,7 +77,7 @@ def create_router() -> APIRouter:
 
     @r.get("/reportes/dashboard")
     async def dashboard_th(
-        x_tenant_id: UUID = Header(...),
+         x_tenant_id: UUID = Depends(_get_tenant_id),
         session: AsyncSession = Depends(_get_session),
     ):
         tid = str(x_tenant_id)
@@ -110,7 +120,7 @@ def create_router() -> APIRouter:
     @r.get("/reportes/medios-magneticos/2276")
     async def medios_magneticos_2276(
         anio_fiscal: int = Query(...),
-        x_tenant_id: UUID = Header(...),
+         x_tenant_id: UUID = Depends(_get_tenant_id),
         session: AsyncSession = Depends(_get_session),
     ):
         from ..medios_magneticos import generar_formato_2276, validar_datos_2276

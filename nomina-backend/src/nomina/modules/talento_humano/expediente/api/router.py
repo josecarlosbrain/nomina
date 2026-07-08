@@ -53,6 +53,16 @@ class VincularIn(BaseModel):
 async def _get_session() -> AsyncSession:  # pragma: no cover
     raise NotImplementedError("session dependency must be overridden")
 
+async def _get_tenant_id(x_tenant_id: str | None = Header(default=None)) -> UUID:
+    from .....core.tenant.domain.tenant_context import TenantContext
+    ctx = TenantContext.current()
+    if ctx and ctx.tenant_id:
+        return ctx.tenant_id
+    if x_tenant_id is None:
+        from fastapi import HTTPException
+        raise HTTPException(422, "X-Tenant-Id requerido")
+    return UUID(x_tenant_id)
+
 
 def get_session_dependency():
     return _get_session
@@ -78,7 +88,7 @@ def create_router() -> APIRouter:
         fecha_documento: date = Query(...),
         descripcion: Optional[str] = Query(None),
         file: UploadFile = File(...),
-        x_tenant_id: UUID = Header(...),
+         x_tenant_id: UUID = Depends(_get_tenant_id),
         x_user_id: UUID = Header(...),
         session: AsyncSession = Depends(_get_session),
     ):
@@ -108,7 +118,7 @@ def create_router() -> APIRouter:
         fecha_hasta: Optional[date] = Query(None),
         page: int = Query(1, ge=1),
         page_size: int = Query(20, ge=1, le=100),
-        x_tenant_id: UUID = Header(...),
+         x_tenant_id: UUID = Depends(_get_tenant_id),
         session: AsyncSession = Depends(_get_session),
     ):
         svc = _get_service(session, x_tenant_id)
@@ -118,7 +128,7 @@ def create_router() -> APIRouter:
     @router.get("/expediente/documentos/{documento_id}", response_model=DocumentoOut)
     async def obtener_documento(
         documento_id: UUID,
-        x_tenant_id: UUID = Header(...),
+         x_tenant_id: UUID = Depends(_get_tenant_id),
         session: AsyncSession = Depends(_get_session),
     ):
         repo = DocumentoRepository(session)
@@ -130,7 +140,7 @@ def create_router() -> APIRouter:
     @router.get("/expediente/documentos/{documento_id}/descargar")
     async def descargar_documento(
         documento_id: UUID,
-        x_tenant_id: UUID = Header(...),
+         x_tenant_id: UUID = Depends(_get_tenant_id),
         session: AsyncSession = Depends(_get_session),
     ):
         svc = _get_service(session, x_tenant_id)
@@ -143,7 +153,7 @@ def create_router() -> APIRouter:
     @router.delete("/expediente/documentos/{documento_id}", status_code=204)
     async def eliminar_documento(
         documento_id: UUID,
-        x_tenant_id: UUID = Header(...),
+         x_tenant_id: UUID = Depends(_get_tenant_id),
         session: AsyncSession = Depends(_get_session),
     ):
         svc = _get_service(session, x_tenant_id)
@@ -160,7 +170,7 @@ def create_router() -> APIRouter:
         vinculacion_id: Optional[UUID] = Query(None),
         page: int = Query(1, ge=1),
         page_size: int = Query(20, ge=1, le=100),
-        x_tenant_id: UUID = Header(...),
+         x_tenant_id: UUID = Depends(_get_tenant_id),
         session: AsyncSession = Depends(_get_session),
     ):
         svc = _get_service(session, x_tenant_id)
@@ -171,7 +181,7 @@ def create_router() -> APIRouter:
     async def vincular_entidad(
         documento_id: UUID,
         body: VincularIn,
-        x_tenant_id: UUID = Header(...),
+         x_tenant_id: UUID = Depends(_get_tenant_id),
         session: AsyncSession = Depends(_get_session),
     ):
         svc = _get_service(session, x_tenant_id)
@@ -185,7 +195,7 @@ def create_router() -> APIRouter:
     @router.get("/expediente/documentos/{documento_id}/vinculaciones", response_model=list[VinculacionDocOut])
     async def listar_vinculaciones(
         documento_id: UUID,
-        x_tenant_id: UUID = Header(...),
+         x_tenant_id: UUID = Depends(_get_tenant_id),
         session: AsyncSession = Depends(_get_session),
     ):
         svc = _get_service(session, x_tenant_id)

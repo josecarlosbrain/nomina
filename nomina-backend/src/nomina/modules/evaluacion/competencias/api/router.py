@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..domain.entities import Competencia, TipoCompetencia
 from ..infrastructure.repository import CompetenciaRepository
+from .....core.tenant.domain.tenant_context import TenantContext
 
 
 class CompetenciaIn(BaseModel):
@@ -30,6 +31,14 @@ class CompetenciaOut(BaseModel):
 async def _get_session() -> AsyncSession:  # pragma: no cover
     raise NotImplementedError
 
+async def _get_tenant_id(x_tenant_id: str | None = Header(default=None)) -> UUID:
+    ctx = TenantContext.current()
+    if ctx and ctx.tenant_id:
+        return ctx.tenant_id
+    if x_tenant_id is None:
+        raise HTTPException(422, "X-Tenant-Id requerido")
+    return UUID(x_tenant_id)
+
 def get_session_dependency():
     return _get_session
 
@@ -37,7 +46,7 @@ def create_router() -> APIRouter:
     r = APIRouter(tags=["competencias"])
 
     @r.post("/competencias", response_model=CompetenciaOut, status_code=201)
-    async def crear(body: CompetenciaIn, x_tenant_id: UUID = Header(...), session: AsyncSession = Depends(_get_session)):
+    async def crear(body: CompetenciaIn, x_tenant_id: UUID = Depends(_get_tenant_id), session: AsyncSession = Depends(_get_session)):
         repo = CompetenciaRepository(session)
         e = Competencia(id=uuid4(), tenant_id=x_tenant_id, nombre=body.nombre, descripcion=body.descripcion, tipo=body.tipo, nivel_jerarquico=body.nivel_jerarquico)
         await repo.save(e)
@@ -45,13 +54,13 @@ def create_router() -> APIRouter:
         return _out(e)
 
     @r.get("/competencias", response_model=list[CompetenciaOut])
-    async def listar(tipo: Optional[TipoCompetencia] = None, nivel: Optional[str] = None, x_tenant_id: UUID = Header(...), session: AsyncSession = Depends(_get_session)):
+    async def listar(tipo: Optional[TipoCompetencia] = None, nivel: Optional[str] = None, x_tenant_id: UUID = Depends(_get_tenant_id), session: AsyncSession = Depends(_get_session)):
         repo = CompetenciaRepository(session)
         items = await repo.listar(x_tenant_id, tipo, nivel)
         return [_out(c) for c in items]
 
     @r.put("/competencias/{comp_id}", response_model=CompetenciaOut)
-    async def actualizar(comp_id: UUID, body: CompetenciaIn, x_tenant_id: UUID = Header(...), session: AsyncSession = Depends(_get_session)):
+    async def actualizar(comp_id: UUID, body: CompetenciaIn, x_tenant_id: UUID = Depends(_get_tenant_id), session: AsyncSession = Depends(_get_session)):
         repo = CompetenciaRepository(session)
         existing = await repo.get(comp_id)
         if not existing:
@@ -65,7 +74,7 @@ def create_router() -> APIRouter:
         return _out(existing)
 
     @r.delete("/competencias/{comp_id}", status_code=204)
-    async def eliminar(comp_id: UUID, x_tenant_id: UUID = Header(...), session: AsyncSession = Depends(_get_session)):
+    async def eliminar(comp_id: UUID, x_tenant_id: UUID = Depends(_get_tenant_id), session: AsyncSession = Depends(_get_session)):
         repo = CompetenciaRepository(session)
         await repo.delete(comp_id)
         await session.commit()

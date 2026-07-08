@@ -10,11 +10,11 @@ const ESTADO_TONE: Record<string, "neutral"|"info"|"warn"|"success"|"danger"> = 
 
 export default function SeleccionPage() {
   const [items, setItems] = useState<Convocatoria[]>([]);
-  useEffect(() => { api("/api/v1/seleccion/convocatorias").then(setItems).catch(() => {}); }, []);
+  useEffect(() => { api<Convocatoria[]>("/api/v1/seleccion/convocatorias").then(setItems).catch(() => {}); }, []);
 
   return (
     <AppShell>
-      <SectionHeader title="Proceso de Selección" subtitle="Convocatorias, postulantes, evaluación y selección" />
+      <SectionHeader title="Proceso de Selección" description="Convocatorias, postulantes, evaluación y selección" />
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {items.map((c) => (
           <Card key={c.id}>

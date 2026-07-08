@@ -29,7 +29,7 @@ export default function EvaluacionPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    api("/api/v1/evaluacion/periodos")
+    api<Periodo[]>("/api/v1/evaluacion/periodos")
       .then(setPeriodos)
       .catch(() => {})
       .finally(() => setLoading(false));
@@ -37,7 +37,7 @@ export default function EvaluacionPage() {
 
   return (
     <AppShell>
-      <SectionHeader title="Evaluación de Desempeño" subtitle="Períodos, compromisos, competencias y calificaciones" />
+      <SectionHeader title="Evaluación de Desempeño" description="Períodos, compromisos, competencias y calificaciones" />
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {periodos.map((p) => (

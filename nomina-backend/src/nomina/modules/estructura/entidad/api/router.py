@@ -29,6 +29,16 @@ class EntidadOut(BaseModel):
 
 async def _get_session() -> AsyncSession:  # pragma: no cover
     raise NotImplementedError
+
+async def _get_tenant_id(x_tenant_id: str | None = Header(default=None)) -> UUID:
+    from .....core.tenant.domain.tenant_context import TenantContext
+    ctx = TenantContext.current()
+    if ctx and ctx.tenant_id:
+        return ctx.tenant_id
+    if x_tenant_id is None:
+        from fastapi import HTTPException
+        raise HTTPException(422, "X-Tenant-Id requerido")
+    return UUID(x_tenant_id)
 def get_session_dependency():
     return _get_session
 
@@ -36,7 +46,7 @@ def create_router() -> APIRouter:
     r = APIRouter(tags=["entidades"])
 
     @r.post("/entidades", response_model=EntidadOut, status_code=201)
-    async def crear(body: EntidadIn, x_tenant_id: UUID = Header(...), session: AsyncSession = Depends(_get_session)):
+    async def crear(body: EntidadIn,  x_tenant_id: UUID = Depends(_get_tenant_id), session: AsyncSession = Depends(_get_session)):
         repo = EntidadRepository(session)
         e = Entidad(id=uuid4(), tenant_id=x_tenant_id, **body.model_dump())
         await repo.save(e)
@@ -44,13 +54,13 @@ def create_router() -> APIRouter:
         return _out(e)
 
     @r.get("/entidades", response_model=list[EntidadOut])
-    async def listar(x_tenant_id: UUID = Header(...), session: AsyncSession = Depends(_get_session)):
+    async def listar( x_tenant_id: UUID = Depends(_get_tenant_id), session: AsyncSession = Depends(_get_session)):
         repo = EntidadRepository(session)
         items = await repo.listar(x_tenant_id)
         return [_out(e) for e in items]
 
     @r.put("/entidades/{entidad_id}", response_model=EntidadOut)
-    async def actualizar(entidad_id: UUID, body: EntidadIn, x_tenant_id: UUID = Header(...), session: AsyncSession = Depends(_get_session)):
+    async def actualizar(entidad_id: UUID, body: EntidadIn,  x_tenant_id: UUID = Depends(_get_tenant_id), session: AsyncSession = Depends(_get_session)):
         repo = EntidadRepository(session)
         existing = await repo.get(entidad_id)
         if not existing:
@@ -62,7 +72,7 @@ def create_router() -> APIRouter:
         return _out(existing)
 
     @r.post("/entidades/{entidad_id}/logo")
-    async def subir_logo(entidad_id: UUID, file: UploadFile = File(...), x_tenant_id: UUID = Header(...), session: AsyncSession = Depends(_get_session)):
+    async def subir_logo(entidad_id: UUID, file: UploadFile = File(...),  x_tenant_id: UUID = Depends(_get_tenant_id), session: AsyncSession = Depends(_get_session)):
         repo = EntidadRepository(session)
         existing = await repo.get(entidad_id)
         if not existing:

@@ -13,7 +13,7 @@ export default function NotificacionesPage() {
   const { user } = useAuth();
   const [items, setItems] = useState<Notificacion[]>([]);
   useEffect(() => {
-    if (user?.id) api(`/api/v1/notificaciones/pendientes?usuario_id=${user.id}`).then(setItems).catch(() => {});
+    if (user?.sub) api<Notificacion[]>(`/api/v1/notificaciones/pendientes?usuario_id=${user.sub}`).then(setItems).catch(() => {});
   }, [user]);
 
   async function marcarLeida(id: string) {
@@ -23,7 +23,7 @@ export default function NotificacionesPage() {
 
   return (
     <AppShell>
-      <SectionHeader title="Notificaciones" subtitle="Alertas y avisos pendientes" />
+      <SectionHeader title="Notificaciones" description="Alertas y avisos pendientes" />
       {items.length > 0 ? (
         <div className="space-y-2">
           {items.map((n) => (

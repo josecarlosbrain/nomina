@@ -43,6 +43,16 @@ class EventoOut(BaseModel):
 
 async def _get_session() -> AsyncSession:  # pragma: no cover
     raise NotImplementedError
+
+async def _get_tenant_id(x_tenant_id: str | None = Header(default=None)) -> UUID:
+    from .....core.tenant.domain.tenant_context import TenantContext
+    ctx = TenantContext.current()
+    if ctx and ctx.tenant_id:
+        return ctx.tenant_id
+    if x_tenant_id is None:
+        raise HTTPException(422, "X-Tenant-Id requerido")
+    return UUID(x_tenant_id)
+
 def get_session_dependency():
     return _get_session
 
@@ -50,13 +60,13 @@ def create_router() -> APIRouter:
     r = APIRouter(tags=["calendario"])
 
     @r.get("/calendario/festivos", response_model=list[FestivoOut])
-    async def listar_festivos(anio: int = Query(...), sede_id: Optional[UUID] = None, x_tenant_id: UUID = Header(...), session: AsyncSession = Depends(_get_session)):
+    async def listar_festivos(anio: int = Query(...), sede_id: Optional[UUID] = None, x_tenant_id: UUID = Depends(_get_tenant_id), session: AsyncSession = Depends(_get_session)):
         repo = FestivoRepository(session)
         items = await repo.listar(x_tenant_id, anio, sede_id)
         return [FestivoOut(id=f.id, fecha=f.fecha, nombre=f.nombre, ambito=f.ambito, anio=f.anio, sede_id=f.sede_id) for f in items]
 
     @r.post("/calendario/festivos", response_model=FestivoOut, status_code=201)
-    async def crear_festivo(body: FestivoIn, x_tenant_id: UUID = Header(...), session: AsyncSession = Depends(_get_session)):
+    async def crear_festivo(body: FestivoIn, x_tenant_id: UUID = Depends(_get_tenant_id), session: AsyncSession = Depends(_get_session)):
         repo = FestivoRepository(session)
         e = CalendarioFestivo(id=uuid4(), tenant_id=x_tenant_id, fecha=body.fecha, nombre=body.nombre, ambito=body.ambito, anio=body.anio, sede_id=body.sede_id)
         await repo.save(e)
@@ -64,7 +74,7 @@ def create_router() -> APIRouter:
         return FestivoOut(id=e.id, fecha=e.fecha, nombre=e.nombre, ambito=e.ambito, anio=e.anio, sede_id=e.sede_id)
 
     @r.post("/calendario/festivos/cargar-nacionales", status_code=201)
-    async def cargar_nacionales(anio_desde: int = Query(...), anio_hasta: int = Query(...), x_tenant_id: UUID = Header(...), session: AsyncSession = Depends(_get_session)):
+    async def cargar_nacionales(anio_desde: int = Query(...), anio_hasta: int = Query(...), x_tenant_id: UUID = Depends(_get_tenant_id), session: AsyncSession = Depends(_get_session)):
         repo = FestivoRepository(session)
         festivos = []
         for anio in range(anio_desde, anio_hasta + 1):
@@ -75,7 +85,7 @@ def create_router() -> APIRouter:
         return {"count": count}
 
     @r.post("/calendario/eventos", response_model=EventoOut, status_code=201)
-    async def crear_evento(body: EventoIn, x_tenant_id: UUID = Header(...), session: AsyncSession = Depends(_get_session)):
+    async def crear_evento(body: EventoIn, x_tenant_id: UUID = Depends(_get_tenant_id), session: AsyncSession = Depends(_get_session)):
         repo = EventoRepository(session)
         e = EventoInstitucional(id=uuid4(), tenant_id=x_tenant_id, nombre=body.nombre, fecha=body.fecha, tipo=body.tipo, descripcion=body.descripcion, aplica_como_no_laborable=body.aplica_como_no_laborable)
         await repo.save(e)
@@ -83,13 +93,13 @@ def create_router() -> APIRouter:
         return EventoOut(id=e.id, nombre=e.nombre, fecha=e.fecha, tipo=e.tipo, aplica_como_no_laborable=e.aplica_como_no_laborable)
 
     @r.get("/calendario/eventos", response_model=list[EventoOut])
-    async def listar_eventos(anio: int = Query(...), x_tenant_id: UUID = Header(...), session: AsyncSession = Depends(_get_session)):
+    async def listar_eventos(anio: int = Query(...), x_tenant_id: UUID = Depends(_get_tenant_id), session: AsyncSession = Depends(_get_session)):
         repo = EventoRepository(session)
         items = await repo.listar(x_tenant_id, anio)
         return [EventoOut(id=e.id, nombre=e.nombre, fecha=e.fecha, tipo=e.tipo, aplica_como_no_laborable=e.aplica_como_no_laborable) for e in items]
 
     @r.get("/calendario/dias-habiles")
-    async def calcular_dias_habiles(fecha_desde: date = Query(...), fecha_hasta: date = Query(...), sede_id: Optional[UUID] = None, x_tenant_id: UUID = Header(...), session: AsyncSession = Depends(_get_session)):
+    async def calcular_dias_habiles(fecha_desde: date = Query(...), fecha_hasta: date = Query(...), sede_id: Optional[UUID] = None, x_tenant_id: UUID = Depends(_get_tenant_id), session: AsyncSession = Depends(_get_session)):
         repo = FestivoRepository(session)
         anio = fecha_desde.year
         festivos = await repo.listar(x_tenant_id, anio, sede_id)

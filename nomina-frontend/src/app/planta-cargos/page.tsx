@@ -9,11 +9,11 @@ interface Grado { id: string; nivel: string; grado: string; denominacion: string
 
 export default function PlantaCargosPage() {
   const [grados, setGrados] = useState<Grado[]>([]);
-  useEffect(() => { api("/api/v1/planta-cargos/grados").then(setGrados).catch(() => {}); }, []);
+  useEffect(() => { api<Grado[]>("/api/v1/planta-cargos/grados").then(setGrados).catch(() => {}); }, []);
 
   return (
     <AppShell>
-      <SectionHeader title="Planta de Cargos" subtitle="Grados salariales, clasificación de empleos, nomenclatura DAFP" />
+      <SectionHeader title="Planta de Cargos" description="Grados salariales, clasificación de empleos, nomenclatura DAFP" />
       {grados.length > 0 ? (
         <Card>
           <table className="w-full text-sm">

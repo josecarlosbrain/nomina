@@ -210,16 +210,19 @@ export function Badge({
 // ----- Empty state -----
 
 export function EmptyState({
+  icon: Icon,
   title,
   description,
   action,
 }: {
+  icon?: React.ComponentType<{ className?: string }>;
   title: string;
   description?: string;
   action?: ReactNode;
 }) {
   return (
     <div className="text-center py-16 px-6 border border-dashed border-cream-300">
+      {Icon && <Icon className="w-10 h-10 mx-auto mb-3 text-ink-300" />}
       <div className="text-2xl font-display text-ink-900 mb-2">{title}</div>
       {description && <p className="text-ink-500 text-sm mb-6">{description}</p>}
       {action}

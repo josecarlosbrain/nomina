@@ -84,6 +84,15 @@ class CalificarIn(BaseModel):
 async def _get_session() -> AsyncSession:  # pragma: no cover
     raise NotImplementedError
 
+async def _get_tenant_id(x_tenant_id: str | None = Header(default=None)) -> UUID:
+    from .....core.tenant.domain.tenant_context import TenantContext
+    ctx = TenantContext.current()
+    if ctx and ctx.tenant_id:
+        return ctx.tenant_id
+    if x_tenant_id is None:
+        raise HTTPException(422, "X-Tenant-Id requerido")
+    return UUID(x_tenant_id)
+
 def get_session_dependency():
     return _get_session
 
@@ -97,7 +106,7 @@ def create_router() -> APIRouter:
     r = APIRouter(tags=["evaluacion"])
 
     @r.post("/evaluacion/periodos", response_model=PeriodoOut, status_code=201)
-    async def crear_periodo(body: PeriodoIn, x_tenant_id: UUID = Header(...), session: AsyncSession = Depends(_get_session)):
+    async def crear_periodo(body: PeriodoIn, x_tenant_id: UUID = Depends(_get_tenant_id), session: AsyncSession = Depends(_get_session)):
         svc = _svc(session, x_tenant_id)
         try:
             data = {"nombre": body.nombre, "fecha_inicio": body.fecha_inicio, "fecha_fin": body.fecha_fin, "peso_compromisos": body.peso_compromisos, "peso_competencias": body.peso_competencias}
@@ -109,13 +118,13 @@ def create_router() -> APIRouter:
         return PeriodoOut(id=p.id, nombre=p.nombre, fecha_inicio=p.fecha_inicio, fecha_fin=p.fecha_fin, estado=p.estado, peso_compromisos=p.peso_compromisos, peso_competencias=p.peso_competencias)
 
     @r.get("/evaluacion/periodos", response_model=list[PeriodoOut])
-    async def listar_periodos(x_tenant_id: UUID = Header(...), session: AsyncSession = Depends(_get_session)):
+    async def listar_periodos(x_tenant_id: UUID = Depends(_get_tenant_id), session: AsyncSession = Depends(_get_session)):
         repo = PeriodoEvalRepository(session)
         items = await repo.listar(x_tenant_id)
         return [PeriodoOut(id=p.id, nombre=p.nombre, fecha_inicio=p.fecha_inicio, fecha_fin=p.fecha_fin, estado=p.estado, peso_compromisos=p.peso_compromisos, peso_competencias=p.peso_competencias) for p in items]
 
     @r.patch("/evaluacion/periodos/{periodo_id}/estado", response_model=PeriodoOut)
-    async def cambiar_estado(periodo_id: UUID, estado: EstadoPeriodoEval = Query(...), x_tenant_id: UUID = Header(...), session: AsyncSession = Depends(_get_session)):
+    async def cambiar_estado(periodo_id: UUID, estado: EstadoPeriodoEval = Query(...), x_tenant_id: UUID = Depends(_get_tenant_id), session: AsyncSession = Depends(_get_session)):
         svc = _svc(session, x_tenant_id)
         try:
             p = await svc.cambiar_estado_periodo(periodo_id, estado)
@@ -125,7 +134,7 @@ def create_router() -> APIRouter:
         return PeriodoOut(id=p.id, nombre=p.nombre, fecha_inicio=p.fecha_inicio, fecha_fin=p.fecha_fin, estado=p.estado, peso_compromisos=p.peso_compromisos, peso_competencias=p.peso_competencias)
 
     @r.post("/evaluacion/periodos/{periodo_id}/compromisos/{vinculacion_id}", response_model=list[CompromisoOut], status_code=201)
-    async def concertar(periodo_id: UUID, vinculacion_id: UUID, compromisos: list[CompromisoIn], x_tenant_id: UUID = Header(...), session: AsyncSession = Depends(_get_session)):
+    async def concertar(periodo_id: UUID, vinculacion_id: UUID, compromisos: list[CompromisoIn], x_tenant_id: UUID = Depends(_get_tenant_id), session: AsyncSession = Depends(_get_session)):
         svc = _svc(session, x_tenant_id)
         try:
             items = await svc.concertar_compromisos(periodo_id, vinculacion_id, [c.model_dump() for c in compromisos])
@@ -135,7 +144,7 @@ def create_router() -> APIRouter:
         return [CompromisoOut(id=c.id, descripcion=c.descripcion, peso_porcentual=c.peso_porcentual, meta=c.meta, avance_porcentual=c.avance_porcentual, resultado_puntaje=c.resultado_puntaje) for c in items]
 
     @r.patch("/evaluacion/compromisos/{compromiso_id}/seguimiento", response_model=CompromisoOut)
-    async def seguimiento(compromiso_id: UUID, body: SeguimientoIn, x_tenant_id: UUID = Header(...), session: AsyncSession = Depends(_get_session)):
+    async def seguimiento(compromiso_id: UUID, body: SeguimientoIn, x_tenant_id: UUID = Depends(_get_tenant_id), session: AsyncSession = Depends(_get_session)):
         svc = _svc(session, x_tenant_id)
         try:
             c = await svc.registrar_seguimiento(compromiso_id, body.avance, body.observaciones)
@@ -145,21 +154,21 @@ def create_router() -> APIRouter:
         return CompromisoOut(id=c.id, descripcion=c.descripcion, peso_porcentual=c.peso_porcentual, meta=c.meta, avance_porcentual=c.avance_porcentual, resultado_puntaje=c.resultado_puntaje)
 
     @r.post("/evaluacion/compromisos/{compromiso_id}/evidencias", status_code=201)
-    async def agregar_evidencia(compromiso_id: UUID, body: EvidenciaIn, x_tenant_id: UUID = Header(...), session: AsyncSession = Depends(_get_session)):
+    async def agregar_evidencia(compromiso_id: UUID, body: EvidenciaIn, x_tenant_id: UUID = Depends(_get_tenant_id), session: AsyncSession = Depends(_get_session)):
         svc = _svc(session, x_tenant_id)
         ev = await svc.registrar_evidencia(compromiso_id, body.descripcion)
         await session.commit()
         return {"id": ev.id, "descripcion": ev.descripcion}
 
     @r.post("/evaluacion/periodos/{periodo_id}/competencias/{vinculacion_id}", status_code=201)
-    async def evaluar_competencias(periodo_id: UUID, vinculacion_id: UUID, evaluaciones: list[CompEvalIn], x_tenant_id: UUID = Header(...), session: AsyncSession = Depends(_get_session)):
+    async def evaluar_competencias(periodo_id: UUID, vinculacion_id: UUID, evaluaciones: list[CompEvalIn], x_tenant_id: UUID = Depends(_get_tenant_id), session: AsyncSession = Depends(_get_session)):
         svc = _svc(session, x_tenant_id)
         await svc.evaluar_competencias(periodo_id, vinculacion_id, [e.model_dump() for e in evaluaciones])
         await session.commit()
         return {"status": "ok"}
 
     @r.post("/evaluacion/periodos/{periodo_id}/calificar/{vinculacion_id}", response_model=CalificacionOut)
-    async def calificar(periodo_id: UUID, vinculacion_id: UUID, body: CalificarIn, x_tenant_id: UUID = Header(...), session: AsyncSession = Depends(_get_session)):
+    async def calificar(periodo_id: UUID, vinculacion_id: UUID, body: CalificarIn, x_tenant_id: UUID = Depends(_get_tenant_id), session: AsyncSession = Depends(_get_session)):
         svc = _svc(session, x_tenant_id)
         try:
             cal = await svc.calificar(periodo_id, vinculacion_id, body.observaciones, body.evaluador_id)
@@ -169,7 +178,7 @@ def create_router() -> APIRouter:
         return CalificacionOut(id=cal.id, periodo_id=cal.periodo_id, vinculacion_id=cal.vinculacion_id, puntaje_compromisos=cal.puntaje_compromisos, puntaje_competencias=cal.puntaje_competencias, puntaje_total=cal.puntaje_total, nivel=cal.nivel, observaciones=cal.observaciones)
 
     @r.get("/evaluacion/periodos/{periodo_id}/calificacion/{vinculacion_id}", response_model=CalificacionOut | None)
-    async def obtener_calificacion(periodo_id: UUID, vinculacion_id: UUID, x_tenant_id: UUID = Header(...), session: AsyncSession = Depends(_get_session)):
+    async def obtener_calificacion(periodo_id: UUID, vinculacion_id: UUID, x_tenant_id: UUID = Depends(_get_tenant_id), session: AsyncSession = Depends(_get_session)):
         svc = _svc(session, x_tenant_id)
         cal = await svc.obtener_calificacion(periodo_id, vinculacion_id)
         if not cal:

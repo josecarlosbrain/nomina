@@ -48,14 +48,14 @@ const ESTADO_TONE: Record<string, "neutral" | "info" | "warn" | "success" | "dan
 };
 
 export default function SituacionesAdminPage() {
-  const { token } = useAuth();
+  const { user } = useAuth();
   const [alertas, setAlertas] = useState<Alerta[]>([]);
   const [vinculacionId, setVinculacionId] = useState("");
   const [situaciones, setSituaciones] = useState<Situacion[]>([]);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    api("/api/v1/situaciones-administrativas/alertas?dias=15")
+    api<Alerta[]>("/api/v1/situaciones-administrativas/alertas?dias=15")
       .then(setAlertas)
       .catch(() => {});
   }, []);
@@ -77,7 +77,7 @@ export default function SituacionesAdminPage() {
 
   return (
     <AppShell>
-      <SectionHeader title="Situaciones Administrativas" subtitle="Comisiones, licencias, suspensiones — Decreto 1083/2015" />
+      <SectionHeader title="Situaciones Administrativas" description="Comisiones, licencias, suspensiones — Decreto 1083/2015" />
 
       {alertas.length > 0 && (
         <Card className="mb-4 border-amber-200 bg-amber-50">
@@ -130,6 +130,7 @@ export default function SituacionesAdminPage() {
             ))}
           </tbody>
         </table>
+        </div>
       ) : (
         !loading && <EmptyState icon={Clock} title="Sin situaciones" description="Busque por ID de vinculación" />
       )}

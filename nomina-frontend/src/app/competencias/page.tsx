@@ -9,11 +9,11 @@ interface Competencia { id: string; nombre: string; descripcion: string | null; 
 
 export default function CompetenciasPage() {
   const [items, setItems] = useState<Competencia[]>([]);
-  useEffect(() => { api("/api/v1/competencias").then(setItems).catch(() => {}); }, []);
+  useEffect(() => { api<Competencia[]>("/api/v1/competencias").then(setItems).catch(() => {}); }, []);
 
   return (
     <AppShell>
-      <SectionHeader title="Catálogo de Competencias" subtitle="Competencias compartidas entre evaluación y manuales de funciones" />
+      <SectionHeader title="Catálogo de Competencias" description="Competencias compartidas entre evaluación y manuales de funciones" />
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {items.map((c) => (
           <Card key={c.id}>
