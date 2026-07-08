@@ -91,6 +91,7 @@ const NAV: { href: string; label: string; icon: typeof LayoutDashboard; group: s
   { href: "/agentes", label: "Multi-agente", icon: Bot, group: "Analítica" },
   { href: "/portal-operadoras", label: "Portal operadoras", icon: KeyRound, group: "Analítica" },
 
+  { href: "/empresas", label: "Empresas", icon: Building2, group: "Configuración" },
   { href: "/usuarios", label: "Usuarios", icon: Users2, group: "Configuración" },
   { href: "/roles", label: "Roles y permisos", icon: Shield, group: "Configuración" },
   { href: "/parametros", label: "Parámetros", icon: Settings, group: "Configuración" },

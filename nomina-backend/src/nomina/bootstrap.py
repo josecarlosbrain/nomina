@@ -46,6 +46,10 @@ from .core.auth.api.rbac_router import (
     create_router as create_rbac_router,
     get_session_dependency as rbac_session_dep,
 )
+from .core.auth.api.tenant_router import (
+    create_router as create_tenant_router,
+    get_session_dependency as tenant_session_dep,
+)
 from .api.v1.admin_general_router import (
     create_router as create_admin_general_router,
     get_session_dependency as admin_general_session_dep,
@@ -248,6 +252,9 @@ def app() -> FastAPI:
 
     fastapi_app.include_router(create_rbac_router(), prefix="/api/v1")
     fastapi_app.dependency_overrides[rbac_session_dep] = _auth_session_override
+
+    fastapi_app.include_router(create_tenant_router(), prefix="/api/v1")
+    fastapi_app.dependency_overrides[tenant_session_dep] = _auth_session_override
 
     fastapi_app.include_router(create_admin_general_router(), prefix="/api/v1")
     fastapi_app.dependency_overrides[admin_general_session_dep] = _tenant_session_override
